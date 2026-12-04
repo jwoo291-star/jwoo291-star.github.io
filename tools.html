@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1828742049886798">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1828742049886798" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Daily Calculators — Compound Interest, Exact Age &amp; Tip Split</title>
+<meta name="description" content="Three free calculators that run in your browser: savings growth with compound interest, exact age and days between dates, and a tip and bill split for any group size.">
+<link rel="canonical" href="https://jwoo291-star.github.io/tools.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070b18">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cat Mystic &amp; Daily Tools">
+<meta property="og:title" content="Free Daily Calculators — Compound Interest, Exact Age &amp; Tip Split">
+<meta property="og:description" content="Savings growth, exact age down to the day, and a tip calculator that splits the bill fairly. No sign-up.">
+<meta property="og:url" content="https://jwoo291-star.github.io/tools.html">
+<meta property="og:image" content="https://jwoo291-star.github.io/assets/mascot.jpg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Daily Calculators — Cat Mystic & Daily Tools",
+  "url": "https://jwoo291-star.github.io/tools.html",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Compound interest and savings growth calculator, exact age and days-between-dates calculator, and tip and bill split calculator."
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Cat Mystic and Daily Tools, home">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 9.6 4 2.8l5.3 3.5a9.6 9.6 0 0 1 5.4 0L20 2.8l-1 6.8c1.3 1.5 2 3.3 2 5.2 0 4-3.6 6.3-9 6.3s-9-2.3-9-6.3c0-1.9.7-3.7 2-5.2Z" stroke="#e6b968" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="9.2" cy="13.8" r="1" fill="#e6b968"/><circle cx="14.8" cy="13.8" r="1" fill="#e6b968"/>
+        <path d="M12 16v1.1M10.4 17.9c.5.4 1 .6 1.6.6s1.1-.2 1.6-.6" stroke="#e6b968" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      Cat Mystic <span class="sub">Daily Tools</span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#tarot">Daily Tarot</a></li>
+        <li><a href="zodiac-2027.html">2027 Zodiac</a></li>
+        <li><a href="tools.html">Calculators</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span>Calculators</nav>
+      <p class="eyebrow">Daily utilities</p>
+      <h1>Three calculators you will use more than once</h1>
+      <p class="lede" style="max-width:44em">Savings growth, exact age, and splitting a bill. Everything runs locally in your browser, so nothing you type is sent anywhere and nothing is stored.</p>
+    </div>
+  </div>
+
+  <section class="tight" id="savings">
+    <div class="wrap">
+      <div class="panel">
+        <h2>Compound interest &amp; savings growth</h2>
+        <p class="muted" style="max-width:48em">See what a starting amount and a regular monthly deposit become over time. Interest is compounded monthly and deposits are added at the end of each month, which is how most savings accounts and index-fund accounts behave in practice.</p>
+
+        <form id="compound-form" novalidate style="margin-top:20px">
+          <div class="field-row two">
+            <div>
+              <label class="field-label" for="c-principal">Starting amount</label>
+              <input type="number" id="c-principal" value="1000" min="0" step="any" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="c-monthly">Monthly deposit</label>
+              <input type="number" id="c-monthly" value="100" min="0" step="any" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="c-rate">Annual interest rate (%)</label>
+              <input type="number" id="c-rate" value="5" min="-99" max="100" step="0.01" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="c-years">Years</label>
+              <input type="number" id="c-years" value="10" min="0" max="70" step="0.5" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="currency">Currency</label>
+              <select id="currency">
+                <option value="USD" selected>USD — $</option>
+                <option value="EUR">EUR — €</option>
+                <option value="GBP">GBP — £</option>
+                <option value="JPY">JPY — ¥</option>
+                <option value="KRW">KRW — ₩</option>
+                <option value="INR">INR — ₹</option>
+                <option value="AUD">AUD — $</option>
+                <option value="CAD">CAD — $</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="btn btn-primary btn-block" type="submit">Calculate growth</button>
+            </div>
+          </div>
+          <p class="err" id="compound-err" role="alert"></p>
+        </form>
+
+        <div class="calc-out" id="compound-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="age">
+    <div class="wrap">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h2 style="font-size:1.35rem">Exact age &amp; birthday countdown</h2>
+          <p class="muted small">Your age in calendar years, months and days — not an average-month estimate — plus the weekday you were born and how long until your next birthday.</p>
+          <form id="age-form" novalidate style="margin-top:16px">
+            <label class="field-label" for="a-birth">Birth date</label>
+            <input type="date" id="a-birth" min="1900-01-01" max="2100-12-31" required>
+            <div style="margin-top:16px">
+              <button class="btn btn-primary btn-block" type="submit">Calculate my age</button>
+            </div>
+            <p class="err" id="age-err" role="alert"></p>
+          </form>
+          <div class="calc-out" id="age-out" aria-live="polite"></div>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:1.35rem">Days between two dates</h2>
+          <p class="muted small">Useful for projects, notice periods, holidays and visa deadlines. Both dates are counted as honest calendar days, and you can also see the count including both end dates.</p>
+          <form id="span-form" onsubmit="return false" style="margin-top:16px">
+            <div class="field-row two">
+              <div>
+                <label class="field-label" for="d-start">Start date</label>
+                <input type="date" id="d-start" min="1900-01-01" max="2100-12-31">
+              </div>
+              <div>
+                <label class="field-label" for="d-end">End date</label>
+                <input type="date" id="d-end" min="1900-01-01" max="2100-12-31">
+              </div>
+            </div>
+          <p class="small muted" style="margin-top:12px">Fill both dates and the answer appears immediately.</p>
+          </form>
+          <div class="calc-out" id="span-out" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="tip">
+    <div class="wrap">
+      <div class="panel">
+        <h2>Tip &amp; bill split</h2>
+        <p class="muted" style="max-width:48em">Enter the bill, choose a tip percentage, and split it between any number of people. Add tax separately if the bill shows it as a separate line, and use the round-up option when handing over cash is easier than transferring cents.</p>
+        <form id="tip-form" novalidate style="margin-top:20px">
+          <div class="field-row two">
+            <div>
+              <label class="field-label" for="t-bill">Bill amount</label>
+              <input type="number" id="t-bill" value="80" min="0" step="any" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="t-tax">Tax or service charge (optional)</label>
+              <input type="number" id="t-tax" value="0" min="0" step="any" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="t-pct">Tip (%)</label>
+              <input type="number" id="t-pct" value="15" min="0" max="100" step="0.5" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="t-people">People splitting</label>
+              <input type="number" id="t-people" value="2" min="1" step="1" inputmode="numeric">
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <button class="btn btn-ghost" type="button" data-tip="10" style="padding:8px 16px;font-size:.86rem">10%</button>
+            <button class="btn btn-ghost" type="button" data-tip="15" style="padding:8px 16px;font-size:.86rem">15%</button>
+            <button class="btn btn-ghost" type="button" data-tip="18" style="padding:8px 16px;font-size:.86rem">18%</button>
+            <button class="btn btn-ghost" type="button" data-tip="20" style="padding:8px 16px;font-size:.86rem">20%</button>
+            <button class="btn btn-ghost" type="button" data-tip="25" style="padding:8px 16px;font-size:.86rem">25%</button>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:9px;margin-top:16px;font-size:.92rem;color:var(--muted)">
+            <input type="checkbox" id="t-round" style="width:auto;accent-color:#c9974a">
+            Round each share up to the nearest whole unit
+          </label>
+
+          <div style="margin-top:18px">
+            <button class="btn btn-primary" type="submit">Split the bill</button>
+          </div>
+          <p class="err" id="tip-err" role="alert"></p>
+        </form>
+        <div class="calc-out" id="tip-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="prose">
+        <h2>How to use these calculators</h2>
+
+        <h3>Compound interest &amp; savings growth</h3>
+        <p>Compound interest is interest that earns interest. If you put 1,000 into an account paying 5% a year, you end the first year with 1,050. In the second year the 50 you earned also earns 5%, so you finish with 1,102.50 rather than 1,100. The gap looks small for two years and enormous for thirty, which is why time in the market matters more than the size of any single deposit.</p>
+        <p>The calculator uses the standard future-value formula for a lump sum plus a series of deposits, calculated month by month so the year-by-year table always adds up to the headline figure:</p>
+        <blockquote>Balance after n months = P × (1 + r)<sup>n</sup> + D × ((1 + r)<sup>n</sup> − 1) ÷ r</blockquote>
+        <p>Here <strong>P</strong> is the starting amount, <strong>D</strong> is the monthly deposit, <strong>n</strong> is the number of months, and <strong>r</strong> is the annual rate divided by 12. The bar shows how much of the final balance is money you put in and how much is interest — the part that is usually a surprise.</p>
+
+        <h3>Exact age and days between dates</h3>
+        <p>Most age calculators divide the number of days lived by 365.25, which is fine for demography and wrong for a birthday. This one counts calendar months properly: it borrows days from the previous month when needed, so someone born on 31 January is one month old on 28 February in a non-leap year, exactly as people speak about age. The result also shows the weekday you were born, the number of days lived, and a countdown to your next birthday.</p>
+        <p>The date-span part answers a different question: how many whole days lie between two dates. That is the figure banks use for interest, employers for notice periods, and immigration officers for visa windows. Remember that the answer excluding both end dates and the answer including them differ by one, so both are shown.</p>
+
+        <h3>Tip &amp; bill split</h3>
+        <p>Tipping norms vary a lot by country: 15–20% in the United States, 10% in much of Europe, often nothing in Japan, and a service charge already included in many restaurants elsewhere. The calculator does not decide the norm; it just does the arithmetic honestly. Tip is calculated on the bill plus any tax or service charge you enter, then the total is divided by the number of people.</p>
+        <p>Rounding up matters more than it seems. If four people each pay 23.42, someone has to eat the extra cents or the group under-tips. The round-up option takes each share up to the next whole unit and shows the total actually collected, so the numbers still add up when the bill arrives. All results are estimates — the restaurant's own rounding, card fees and currency conversion are outside the maths here.</p>
+
+        <h3>A note on privacy</h3>
+        <p>None of these calculators send anything to a server. There is no account, no history, and no saved data: close the tab and the numbers are gone. That is deliberate, because a savings figure or a birth date is not something a utility page needs to remember.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="wrap">
+      <div class="panel" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+        <div>
+          <h2 style="font-size:1.25rem;margin-bottom:4px">Curious about the year ahead?</h2>
+          <p class="muted small" style="margin:0">The 2027 Fire Sheep reader is free too — one birth date, four answers.</p>
+        </div>
+        <a class="btn btn-primary" href="zodiac-2027.html">Open the 2027 reader</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="index.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 9.6 4 2.8l5.3 3.5a9.6 9.6 0 0 1 5.4 0L20 2.8l-1 6.8c1.3 1.5 2 3.3 2 5.2 0 4-3.6 6.3-9 6.3s-9-2.3-9-6.3c0-1.9.7-3.7 2-5.2Z" stroke="#e6b968" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="9.2" cy="13.8" r="1" fill="#e6b968"/><circle cx="14.8" cy="13.8" r="1" fill="#e6b968"/>
+          </svg>
+          Cat Mystic &amp; Daily Tools
+        </a>
+        <p>Free cat tarot readings, a 2027 zodiac and birth-chart reader, and three everyday calculators. Built to be fast, quiet, and free of accounts.</p>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="#savings">Savings growth</a></li>
+          <li><a href="#age">Exact age</a></li>
+          <li><a href="#tip">Tip &amp; split</a></li>
+          <li><a href="guides/compound-interest-101.html">Compound interest 101</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="privacy.html">Privacy policy</a></li>
+          <li><a href="terms.html">Terms of use</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; <span data-year>2026</span> Cat Mystic &amp; Daily Tools. Readings are for reflection and entertainment.</p>
+      <p>Not medical, legal, or financial advice.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/common.js" defer></script>
+<script src="assets/js/tools.js" defer></script>
+</body>
+</html>

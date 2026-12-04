@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Advertising crawlers need to reach the content pages for AdSense to serve ads.
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+Sitemap: https://jwoo291-star.github.io/sitemap.xml
