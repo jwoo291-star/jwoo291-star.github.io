@@ -456,6 +456,11 @@ table.rows th { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.08em; t
   margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line);
 }
 .deck-link a { color: var(--gold); }
+@media (max-width: 560px) {
+  .deck-cta { padding: 24px 20px; }
+  .deck-cta-art img { width: 62px; height: 93px; }
+  .deck-cta .btn { width: 100%; padding-left: 12px; padding-right: 12px; text-align: center; }
+}
 
 /* ---------------------------------------------------------------- footer */
 .site-footer {
