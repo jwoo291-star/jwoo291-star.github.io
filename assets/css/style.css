@@ -492,3 +492,10 @@ table.rows th { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.08em; t
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+/* Language switch (EN | 日本語) */
+.lang-switch { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; letter-spacing: 0.04em; }
+.lang-switch a { color: var(--muted); text-decoration: none; padding: 2px 1px; }
+.lang-switch a[aria-current="true"] { color: var(--gold); font-weight: 700; }
+.lang-switch span { color: var(--muted); opacity: 0.5; }
+@media (max-width: 880px) { .lang-switch { font-size: 0.78rem; } }
