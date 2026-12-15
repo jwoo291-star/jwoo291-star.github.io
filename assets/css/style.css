@@ -430,6 +430,33 @@ table.rows th { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.08em; t
 .faq summary::marker { color: var(--gold); }
 .faq p { color: var(--muted); margin: 10px 0 0; font-size: 0.94rem; }
 
+/* --------------------------------------------------- printable deck CTA */
+.deck-cta {
+  display: grid; gap: 24px; align-items: center;
+  border-color: var(--line-strong);
+  background: linear-gradient(150deg, rgba(34, 44, 74, 0.92), rgba(11, 17, 36, 0.96));
+}
+@media (min-width: 780px) {
+  .deck-cta { grid-template-columns: 232px minmax(0, 1fr); gap: 32px; padding: 32px 34px; }
+}
+.deck-cta-art { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.deck-cta-art img {
+  display: block; width: 70px; height: 105px; object-fit: cover;
+  border: 1px solid var(--line-strong); border-radius: 6px; background: #0a1023;
+  box-shadow: 0 16px 28px -20px rgba(0, 0, 0, 0.95);
+}
+.deck-cta-art img:nth-child(1) { transform: rotate(-5deg); }
+.deck-cta-art img:nth-child(2) { transform: translateY(-8px); }
+.deck-cta-art img:nth-child(3) { transform: rotate(5deg); }
+.deck-cta-body h2 { margin-bottom: 12px; }
+.deck-cta-body p { color: var(--muted); }
+.deck-cta-body .btn { margin-bottom: 14px; }
+.deck-cta-note { margin-bottom: 0 !important; color: var(--muted); }
+.deck-link {
+  margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line);
+}
+.deck-link a { color: var(--gold); }
+
 /* ---------------------------------------------------------------- footer */
 .site-footer {
   border-top: 1px solid var(--line); margin-top: 40px; padding: 40px 0 32px;
