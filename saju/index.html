@@ -12,7 +12,10 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-NY5XPEPZ65');
+  gtag('config', 'G-NY5XPEPZ65', {
+    // 결과 링크의 주소(생년월일 파라미터)가 분석 도구로 넘어가지 않게 경로만 전송
+    page_location: location.protocol + '//' + location.host + location.pathname
+  });
 </script>
 <title>무료 사주 만세력 · 2027 정미년 신년운세 — 사주팔자·대운 바로 보기</title>
 <meta name="description" content="생년월일과 태어난 시간만 넣으면 사주팔자 4기둥(만세력)과 대운, 오행 분포, 2027 정미년 신년운세를 무료로 풀어드려요. 12절입시각 정밀 계산, 음력·윤달 지원, 가입 없음.">
@@ -138,7 +141,7 @@
 
   <footer>
     <p>무료 사주 만세력 · 2027 정미년 신년운세는 재미와 참고용 콘텐츠예요. 의료·투자·법률 같은 중요한 결정의 근거로 삼지 마세요.</p>
-    <p>입력한 생년월일과 시간은 서버로 보내지 않고 이 브라우저 안에서만 계산해요. <a href="../privacy.html">개인정보 처리방침</a> · <a href="../index.html">Cat Mystic &amp; Daily Tools</a></p>
+    <p>입력한 생년월일과 시간은 서버에 저장하지 않고 이 브라우저 안에서만 계산해요. 결과 링크를 공유하면 주소에 생년월일이 담겨 전달돼요. <a href="../privacy.html">개인정보 처리방침</a> · <a href="../index.html">Cat Mystic &amp; Daily Tools</a></p>
   </footer>
 </div>
 
