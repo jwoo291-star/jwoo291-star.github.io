@@ -284,7 +284,56 @@
       ? SC.daewoonMix(dw.current.stemSipsin, se.stemSipsin)
       : '아직 첫 대운 전이지만 2027년 세운 ' + se.stemSipsin + ' 기운이 들어와요.');
 
-    /* 5) 행운 */
+    /* 6) 편재 · 로또 구입 추천일 (무료 — 광고 잠금 없이 바로 공개) */
+    var pj = SE.diagnosePyeonjae(r);
+    var lotto = SE.buildLottoDates(r, pj);
+    var pjChips = pj.positions.map(function (p) {
+      return '<span class="pj-chip">' + p.pillar + ' ' + p.where + ' ' + p.char + '</span>';
+    }).join('');
+    var pjStemText = '<b>' + pj.dayStemKey + '(' + pj.dayStemH + ')</b>';
+    var pjDiagText, pjSaengText;
+    if (pj.has) {
+      pjDiagText = '일간 ' + pjStemText + ' 기준으로 내 원국에 편재가 <b>' + pj.count + '개</b> 있습니다. ' +
+        (pj.count === 1
+          ? '한 자리에 모여 있어 기회가 왔을 때 집중해서 잡는 결이에요.'
+          : '여러 자리에 퍼져 있어 사람과 돈이 오가는 폭이 크고, 기회를 알아보는 눈이 빠른 편이에요. 다만 나가는 폭도 함께 커질 수 있어요.');
+      pjSaengText = pj.sikSang > 0
+        ? '식신·상관이 ' + pj.sikSang + '개 있어 편재를 받쳐 주는 식상생재 구조예요. 재가 굳지 않고 돌아가는 사주라 기회가 왔을 때 움직임이 빠릅니다.'
+        : '식신·상관은 원국에 드러나 있지 않아 편재를 받쳐 줄 생재 기운은 약한 편이에요. 그래서 구입일도 편재가 직접 드는 날을 먼저 골랐어요.';
+    } else {
+      pjDiagText = '일간 ' + pjStemText + ' 기준으로 내 원국엔 편재가 드러나 있지 않아요. ' +
+        '정재·식상으로 꾸준히 쌓는 결이지만, 무편재 사주는 <b>일진으로 편재 기운이 들어오는 날</b>이 뜻밖의 재물을 부르는 구입 적기예요.';
+      pjSaengText = pj.sikSang > 0
+        ? '식신·상관이 ' + pj.sikSang + '개 있어 재성을 만들 준비는 되어 있어요. 일진으로 편재가 들어오는 날이 그 결실을 보기 좋은 날이에요.'
+        : '식신·상관도 원국에 드러나 있지 않아, 일진이 식상·편재를 함께 데려오는 날을 우선으로 골랐어요.';
+    }
+    var pjList = lotto.top.map(function (x, i) {
+      return '<li class="pj-day' + (i === 0 ? ' is-top' : '') + '">' +
+        '<div class="pj-day-top">' +
+          '<span class="pj-rank">' + (i + 1) + '</span>' +
+          '<div class="pj-date"><b>' + x.m + '월 ' + x.d + '일 (' + x.weekday + ')</b>' +
+            '<span>' + x.ganji + ' · 천간 ' + x.stemSipsung + ' · 지지 ' + x.branchSipsung + '</span></div>' +
+          '<span class="pj-grade ' + x.grade.cls + '">' + x.grade.label + '</span>' +
+        '</div>' +
+        '<p class="pj-reason">' + (x.reasons.length ? x.reasons.join(' · ') : '일진이 무난한 보조일') + '</p>' +
+        '<div class="pj-meta">' +
+          '<span><em>추천 시간</em>' + x.hours + '</span>' +
+          '<span><em>방위</em>' + x.dir + '</span>' +
+          '<span><em>행운 숫자</em>' + x.nums + '</span>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+    var pjHtml =
+      '<div class="pj-subhead">내 사주 편재 진단 <span>편재 ' + pj.count + '개 · 식상 ' + pj.sikSang + '개</span></div>' +
+      (pjChips ? '<div class="pj-positions">' + pjChips + '</div>' : '') +
+      '<p class="pj-text">' + pjDiagText + '</p>' +
+      '<p class="pj-text"><b>식상생재</b> — ' + pjSaengText + '</p>' +
+      '<div class="pj-subhead">로또 구입 추천일 <span>상위 ' + lotto.top.length + '곳</span></div>' +
+      '<p class="pj-text">오늘(' + lotto.base.m + '월 ' + lotto.base.d + '일)부터 ' + lotto.span + '일을 일진으로 훑어 편재일 ' + lotto.pyeonjaeDays + '일을 찾고, 점수 순으로 골랐어요. 원국 일지와 충하는 날은 뺐습니다.</p>' +
+      '<ol class="pj-list">' + pjList + '</ol>' +
+      '<p class="pj-note">재미로 참고하는 사주 기반 추천일이며 당첨을 보장하지 않아요.</p>';
+
+    /* 7) 행운 */
     var luckyHtml =
       '<div class="lucky">' +
         '<div class="lucky-item"><span class="k">행운의 색</span><span class="swatch" style="background:' + lucky.colorHex + '"></span><span class="v">' + lucky.color + '</span></div>' +
@@ -351,8 +400,13 @@
         luckyHtml +
       '</section>' +
 
+      '<section class="card pj-card" id="pyeonjae-card" aria-labelledby="pj-title">' +
+        '<h3 class="card-title" id="pj-title"><span class="no">8</span>🎯 내 사주 편재 · 로또 구입 추천일</h3>' +
+        pjHtml +
+      '</section>' +
+
       '<section class="card">' +
-        '<h3 class="card-title"><span class="no">8</span>결과 공유</h3>' +
+        '<h3 class="card-title"><span class="no">9</span>결과 공유</h3>' +
         '<div class="share-row">' +
           '<button type="button" class="ghost-btn" id="copy-link">🔗 결과 링크 복사</button>' +
           '<button type="button" class="ghost-btn" id="copy-text">📋 결과 요약 복사</button>' +

@@ -661,6 +661,144 @@ input[type="checkbox"] {
 }
 .lucky-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 
+/* 편재 · 로또 구입 추천일 */
+.pj-card {
+  border-color: var(--line-strong);
+  background:
+    radial-gradient(320px 150px at 100% 0%, rgba(230, 185, 104, 0.1), transparent 70%),
+    linear-gradient(180deg, rgba(20, 24, 46, 0.95), rgba(10, 15, 32, 0.95));
+}
+.pj-card .card-title {
+  font-size: 16.5px;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.pj-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 16px 0 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.pj-subhead:first-of-type { margin-top: 2px; }
+.pj-subhead span { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.pj-positions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.pj-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(230, 185, 104, 0.14);
+  color: var(--gold-pale);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+}
+.pj-text {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #d7dcec;
+  word-break: keep-all;
+}
+.pj-text b { color: var(--gold-pale); font-weight: 700; }
+.pj-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pj-day {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  background: rgba(7, 11, 24, 0.45);
+}
+.pj-day.is-top {
+  border-color: var(--line-strong);
+  background: rgba(230, 185, 104, 0.09);
+  box-shadow: 0 0 0 1px rgba(230, 185, 104, 0.18) inset;
+}
+.pj-day-top { display: flex; align-items: center; gap: 8px; }
+.pj-rank {
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f0cf8c, #d6a955);
+  color: #1a1305;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pj-date { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pj-date b { font-size: 15px; font-weight: 700; color: #fff7e6; letter-spacing: -0.2px; line-height: 1.35; }
+.pj-date span { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.pj-grade {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(169, 178, 201, 0.16);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pj-grade.g1 { background: rgba(230, 185, 104, 0.24); color: #ffd88a; }
+.pj-grade.g2 { background: rgba(91, 139, 217, 0.24); color: #a9c6ff; }
+.pj-grade.g3 { background: rgba(142, 205, 176, 0.18); color: #9fe0bf; }
+.pj-reason {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #d7dcec;
+  word-break: keep-all;
+}
+.pj-meta { margin-top: 9px; display: flex; gap: 6px; }
+.pj-meta span {
+  flex: 1;
+  min-width: 0;
+  background: rgba(7, 11, 24, 0.55);
+  border: 1px solid rgba(230, 185, 104, 0.1);
+  border-radius: 10px;
+  padding: 7px 4px 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-pale);
+  letter-spacing: -0.2px;
+  word-break: keep-all;
+}
+.pj-meta em {
+  display: block;
+  font-style: normal;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pj-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(7, 11, 24, 0.55);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+  word-break: keep-all;
+}
+
 /* 공유 버튼 */
 .share-row {
   display: grid;
@@ -799,6 +937,9 @@ footer p { margin-bottom: 6px; }
   .pillar .char { font-size: 26px; }
   .dw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pillars { gap: 5px; }
+  .pj-date b { font-size: 14px; }
+  .pj-meta span { font-size: 11px; }
+  .pj-card .card-title { font-size: 15px; }
 }
 @media (min-width: 620px) {
   .card, .cta-card { padding: 24px 22px; }

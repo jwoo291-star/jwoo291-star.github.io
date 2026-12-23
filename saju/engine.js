@@ -344,6 +344,167 @@
     };
   }
 
+  /* ==========================================================================
+     편재 · 로또 구입 추천일 — 토스 미니앱 cat-saju-tarot과 같은 기준
+     - 편재 진단: 원국(년·월·일·시, 시간 모름이면 삼주)의 천간과 지지 정기에서
+       일간 기준 편재의 유무·개수·자리와 식신·상관(생재) 여부를 센다.
+     - 로또 추천일: KST 오늘부터 30일 일진을 점수화해 상위 5일을 고른다.
+     ========================================================================== */
+  function branchRelation(a, b) {
+    if (a === b) return 'same';
+    var samhap = [[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]];
+    for (var i = 0; i < samhap.length; i++) {
+      if (samhap[i].indexOf(a) > -1 && samhap[i].indexOf(b) > -1) return 'samhap';
+    }
+    var yukhap = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
+    for (var j = 0; j < yukhap.length; j++) {
+      if ((yukhap[j][0] === a && yukhap[j][1] === b) || (yukhap[j][1] === a && yukhap[j][0] === b)) return 'yukhap';
+    }
+    if (Math.abs(a - b) === 6) return 'chung';
+    var hyung = [[2, 5], [5, 8], [2, 8], [1, 10], [7, 10], [1, 7], [0, 3], [4, 4], [6, 6], [9, 9], [11, 11]];
+    for (var k = 0; k < hyung.length; k++) {
+      if ((hyung[k][0] === a && hyung[k][1] === b) || (hyung[k][1] === a && hyung[k][0] === b)) return 'hyung';
+    }
+    return 'none';
+  }
+
+  function diagnosePyeonjae(saju) {
+    var ds = saju.dayStem;
+    var positions = [], pillarNames = [], jariBranches = [];
+    var sikSang = 0, jeongjae = 0;
+    saju.pillars.forEach(function (pl) {
+      var stName = sipsin(ds, pl.stem);
+      if (pl.key !== 'day' && stName === '편재') {
+        positions.push({ pillar: pl.label, where: '천간', char: STEMS[pl.stem] });
+        if (pillarNames.indexOf(pl.label) < 0) pillarNames.push(pl.label);
+        if (jariBranches.indexOf(pl.branch) < 0) jariBranches.push(pl.branch);
+      }
+      if (pl.key !== 'day' && (stName === '식신' || stName === '상관')) sikSang++;
+      if (pl.key !== 'day' && stName === '정재') jeongjae++;
+      var js = BRANCH_MAIN_STEM[pl.branch];
+      var jn = sipsin(ds, js);
+      if (jn === '편재') {
+        positions.push({ pillar: pl.label, where: '지지 정기', char: BRANCHES[pl.branch] + '(' + STEMS[js] + ')' });
+        if (pillarNames.indexOf(pl.label) < 0) pillarNames.push(pl.label);
+        if (jariBranches.indexOf(pl.branch) < 0) jariBranches.push(pl.branch);
+      }
+      if (jn === '식신' || jn === '상관') sikSang++;
+      if (jn === '정재') jeongjae++;
+    });
+    var dEl = STEM_EL[ds];
+    return {
+      count: positions.length,
+      has: positions.length > 0,
+      positions: positions,
+      pillars: pillarNames,
+      jariBranches: jariBranches,
+      sikSang: sikSang,
+      jeongjae: jeongjae,
+      saengJae: positions.length > 0 && sikSang > 0,
+      dayEl: ELEMENTS[dEl],
+      jaeEl: ELEMENTS[CONTROLS[dEl]],
+      dayStemKey: STEMS[ds],
+      dayStemH: STEMS_H[ds]
+    };
+  }
+
+  var LOTTO_SPAN_DAYS = 30;
+  var LOTTO_TOP_N = 5;
+  var LOTTO_GRADES = [
+    { min: 46, label: '최고의 날', cls: 'g1' },
+    { min: 30, label: '아주 좋은 날', cls: 'g2' },
+    { min: 18, label: '좋은 날', cls: 'g3' },
+    { min: 0, label: '보조 날', cls: '' }
+  ];
+  var LOTTO_LUCK = {
+    목: { hours: '오전 5~7시', dir: '동쪽', nums: '3 · 8' },
+    화: { hours: '낮 11시~1시', dir: '남쪽', nums: '2 · 7' },
+    토: { hours: '오후 1~3시', dir: '중앙·남서쪽', nums: '5 · 10' },
+    금: { hours: '오후 5~7시', dir: '서쪽', nums: '4 · 9' },
+    수: { hours: '밤 9~11시', dir: '북쪽', nums: '1 · 6' }
+  };
+  var LOTTO_JI_NAME = { year: '년지', month: '월지', day: '일지', hour: '시지' };
+
+  /* 오늘 날짜 — 기기 시간대와 무관하게 한국 표준시(KST)로 계산 */
+  function kstToday() {
+    var k = new Date(Date.now() + 9 * 3600 * 1000);
+    return {
+      y: k.getUTCFullYear(), m: k.getUTCMonth() + 1, d: k.getUTCDate(),
+      weekday: ['일', '월', '화', '수', '목', '금', '토'][k.getUTCDay()]
+    };
+  }
+
+  function lottoGrade(score) {
+    for (var i = 0; i < LOTTO_GRADES.length; i++) if (score >= LOTTO_GRADES[i].min) return LOTTO_GRADES[i];
+    return LOTTO_GRADES[LOTTO_GRADES.length - 1];
+  }
+
+  function buildLottoDates(saju, diag, base, span, topN) {
+    base = base || kstToday();
+    span = span || LOTTO_SPAN_DAYS;
+    topN = topN || LOTTO_TOP_N;
+    diag = diag || diagnosePyeonjae(saju);
+    var days = [];
+    var startUtc = Date.UTC(base.y, base.m - 1, base.d);
+    for (var i = 0; i < span; i++) {
+      var dt = new Date(startUtc + i * DAY_MS);
+      var y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+      var idx = dayGanjiIndex(y, m, d);
+      var ilStem = idx % 10, ilBranch = idx % 12;
+      var ilS = sipsin(saju.dayStem, ilStem);
+      var ilB = sipsin(saju.dayStem, BRANCH_MAIN_STEM[ilBranch]);
+      var score = 0, reasons = [];
+      var stemPj = ilS === '편재', branchPj = ilB === '편재';
+      if (stemPj) { score += 30; reasons.push('천간에 편재가 드는 날'); }
+      if (branchPj) { score += 24; reasons.push('지지 정기에 편재가 실리는 날'); }
+      if (ilS === '식신') { score += 12; reasons.push('식신이 편재를 받쳐 주는 날'); }
+      else if (ilS === '상관') { score += 10; reasons.push('상관이 재를 뽑아내는 날'); }
+      else if (ilS === '정재') { score += 12; reasons.push('정재가 함께 드는 보조일'); }
+      if ((ilB === '식신' || ilB === '상관') && !(ilS === '식신' || ilS === '상관')) {
+        score += 6; reasons.push('지지 식상이 재를 밀어주는 날');
+      } else if (ilB === '정재') { score += 8; reasons.push('지지 정재가 받쳐 주는 날'); }
+      /* 원국 지지와 삼합·육합 — 재성이 살아나는 날 */
+      var sam = false, yuk = false;
+      saju.pillars.forEach(function (pl) {
+        var rel = branchRelation(pl.branch, ilBranch);
+        if (rel === 'samhap' && !sam) { sam = true; score += 10; reasons.push('원국 ' + LOTTO_JI_NAME[pl.key] + '와 삼합'); }
+        if (rel === 'yukhap' && !yuk) { yuk = true; score += 7; reasons.push('원국 ' + LOTTO_JI_NAME[pl.key] + '와 육합'); }
+      });
+      /* 원국 일지·편재 자리를 정면 충(沖)하는 날 — 일지 충은 제외, 편재 자리 충은 크게 감점 */
+      var chungDay = Math.abs(saju.dayBranch - ilBranch) === 6;
+      var chungJari = false;
+      if (!chungDay) {
+        for (var j = 0; j < diag.jariBranches.length; j++) {
+          if (Math.abs(diag.jariBranches[j] - ilBranch) === 6) { chungJari = true; break; }
+        }
+        if (chungJari) { score -= 18; reasons.push('편재 자리와 충(감점)'); }
+      }
+      if (chungDay) reasons.push('원국 일지와 충 — 제외');
+      if (!diag.has) score += 4;   /* 무편재 사주: 일진으로 편재가 들어오는 날을 조금 더 우선 */
+      var luckEl = ELEMENTS[STEM_EL[ilStem]];
+      var lk = LOTTO_LUCK[luckEl];
+      days.push({
+        dayIndex: i, y: y, m: m, d: d,
+        weekday: ['일', '월', '화', '수', '목', '금', '토'][dt.getUTCDay()],
+        idx: idx, stem: ilStem, branch: ilBranch,
+        ganji: STEMS[ilStem] + BRANCHES[ilBranch] + '일',
+        stemSipsung: ilS, branchSipsung: ilB,
+        stemPyeonjae: stemPj, branchPyeonjae: branchPj,
+        score: score, reasons: reasons,
+        excluded: chungDay,
+        grade: lottoGrade(score),
+        luckEl: luckEl, hours: lk.hours, dir: lk.dir, nums: lk.nums
+      });
+    }
+    var ranked = days.filter(function (x) { return !x.excluded; })
+      .sort(function (a, b) { return b.score - a.score || a.dayIndex - b.dayIndex; });
+    return {
+      base: base, span: span, days: days,
+      pyeonjaeDays: days.filter(function (x) { return x.stemPyeonjae || x.branchPyeonjae; }).length,
+      top: ranked.slice(0, topN)
+    };
+  }
+
   global.SajuEngine = {
     STEMS: STEMS, STEMS_H: STEMS_H, BRANCHES: BRANCHES, BRANCHES_H: BRANCHES_H,
     ELEMENTS: ELEMENTS, ELEMENTS_H: ELEMENTS_H,
@@ -356,6 +517,10 @@
     lunarYearHasLeap: lunarYearHasLeap, lunarLeapMonth: lunarLeapMonth,
     LUNAR_MIN: LUNAR_MIN, LUNAR_MAX: LUNAR_MAX,
     dayGanjiIndex: dayGanjiIndex, julianDay: julianDay,
-    JEOL: JEOL, compute: compute
+    JEOL: JEOL, compute: compute,
+    branchRelation: branchRelation, diagnosePyeonjae: diagnosePyeonjae,
+    buildLottoDates: buildLottoDates, kstToday: kstToday, lottoGrade: lottoGrade,
+    LOTTO_SPAN_DAYS: LOTTO_SPAN_DAYS, LOTTO_TOP_N: LOTTO_TOP_N,
+    LOTTO_GRADES: LOTTO_GRADES, LOTTO_LUCK: LOTTO_LUCK
   };
 })(typeof window !== 'undefined' ? window : this);
