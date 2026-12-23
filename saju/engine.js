@@ -348,7 +348,8 @@
      편재 · 로또 구입 추천일 — 토스 미니앱 cat-saju-tarot과 같은 기준
      - 편재 진단: 원국(년·월·일·시, 시간 모름이면 삼주)의 천간과 지지 정기에서
        일간 기준 편재의 유무·개수·자리와 식신·상관(생재) 여부를 센다.
-     - 로또 추천일: KST 오늘부터 30일 일진을 점수화해 상위 5일을 고른다.
+     - 로또 추천일: KST 오늘부터 이번 주 토요일(추첨일)까지의 일진을 점수화해
+       상위 1~3곳(남은 날이 1~2일이면 그 범위)을 고른다.
      ========================================================================== */
   function branchRelation(a, b) {
     if (a === b) return 'same';
@@ -408,8 +409,7 @@
     };
   }
 
-  var LOTTO_SPAN_DAYS = 30;
-  var LOTTO_TOP_N = 5;
+  var LOTTO_MAX_TOP = 3;
   var LOTTO_GRADES = [
     { min: 46, label: '최고의 날', cls: 'g1' },
     { min: 30, label: '아주 좋은 날', cls: 'g2' },
@@ -439,11 +439,26 @@
     return LOTTO_GRADES[LOTTO_GRADES.length - 1];
   }
 
-  function buildLottoDates(saju, diag, base, span, topN) {
+  /* 이번 주 남은 날 — KST 오늘부터 다가오는 로또 추첨일인 토요일까지.
+     토요일=오늘 하루(1일), 일요일=다음 토요일까지 7일, 월~금=토요일까지 남은 날. */
+  function lottoWeek(base) {
     base = base || kstToday();
-    span = span || LOTTO_SPAN_DAYS;
-    topN = topN || LOTTO_TOP_N;
+    var startUtc = Date.UTC(base.y, base.m - 1, base.d);
+    var wd = new Date(startUtc).getUTCDay();   // 0=일 … 6=토
+    var toSat = (6 - wd + 7) % 7;
+    var satDt = new Date(startUtc + toSat * DAY_MS);
+    return {
+      base: base, span: toSat + 1,
+      saturday: { y: satDt.getUTCFullYear(), m: satDt.getUTCMonth() + 1, d: satDt.getUTCDate() }
+    };
+  }
+
+  function buildLottoDates(saju, diag, base, topN) {
+    base = base || kstToday();
     diag = diag || diagnosePyeonjae(saju);
+    var wk = lottoWeek(base);
+    var span = wk.span;
+    topN = Math.min(topN || LOTTO_MAX_TOP, span);
     var days = [];
     var startUtc = Date.UTC(base.y, base.m - 1, base.d);
     for (var i = 0; i < span; i++) {
@@ -470,16 +485,17 @@
         if (rel === 'samhap' && !sam) { sam = true; score += 10; reasons.push('원국 ' + LOTTO_JI_NAME[pl.key] + '와 삼합'); }
         if (rel === 'yukhap' && !yuk) { yuk = true; score += 7; reasons.push('원국 ' + LOTTO_JI_NAME[pl.key] + '와 육합'); }
       });
-      /* 원국 일지·편재 자리를 정면 충(沖)하는 날 — 일지 충은 제외, 편재 자리 충은 크게 감점 */
+      /* 원국 일지·편재 자리를 정면 충(沖)하는 날 — 제외하지 않고 감점 + 이유 안내(목록이 비지 않게) */
       var chungDay = Math.abs(saju.dayBranch - ilBranch) === 6;
       var chungJari = false;
-      if (!chungDay) {
+      if (chungDay) {
+        score -= 18; reasons.push('원국 일지와 충(감점)');
+      } else {
         for (var j = 0; j < diag.jariBranches.length; j++) {
           if (Math.abs(diag.jariBranches[j] - ilBranch) === 6) { chungJari = true; break; }
         }
         if (chungJari) { score -= 18; reasons.push('편재 자리와 충(감점)'); }
       }
-      if (chungDay) reasons.push('원국 일지와 충 — 제외');
       if (!diag.has) score += 4;   /* 무편재 사주: 일진으로 편재가 들어오는 날을 조금 더 우선 */
       var luckEl = ELEMENTS[STEM_EL[ilStem]];
       var lk = LOTTO_LUCK[luckEl];
@@ -491,17 +507,83 @@
         stemSipsung: ilS, branchSipsung: ilB,
         stemPyeonjae: stemPj, branchPyeonjae: branchPj,
         score: score, reasons: reasons,
-        excluded: chungDay,
+        chungDay: chungDay, chungJari: chungJari,
         grade: lottoGrade(score),
         luckEl: luckEl, hours: lk.hours, dir: lk.dir, nums: lk.nums
       });
     }
-    var ranked = days.filter(function (x) { return !x.excluded; })
-      .sort(function (a, b) { return b.score - a.score || a.dayIndex - b.dayIndex; });
+    var ranked = days.slice().sort(function (a, b) { return b.score - a.score || a.dayIndex - b.dayIndex; });
     return {
-      base: base, span: span, days: days,
+      base: base, span: span, saturday: wk.saturday, days: days,
       pyeonjaeDays: days.filter(function (x) { return x.stemPyeonjae || x.branchPyeonjae; }).length,
       top: ranked.slice(0, topN)
+    };
+  }
+
+  /* ---------- 이번 주 사주 예상 로또번호(6개) ----------
+     사주 오행(편재 오행 · 부족 오행의 끝수) + 생년월일·성별 + 이번 주 토요일(회차 기준일)을
+     결정적 시드로 묶어 1~45에서 중복 없이 6개를 뽑는다. 같은 시드면 언제나 같은 번호. */
+  var EL_END_DIGITS = { 목: [3, 8], 화: [2, 7], 토: [5, 0], 금: [4, 9], 수: [1, 6] };
+
+  function lottoNumberSeed(saju, diag, sat) {
+    var lacks = [], i;
+    for (i = 0; i < 5; i++) if (saju.counts[i] === 0) lacks.push(ELEMENTS[i]);
+    var lackMode = '부족';
+    if (!lacks.length) {
+      var mn = Math.min.apply(null, saju.counts);
+      for (i = 0; i < 5; i++) if (saju.counts[i] === mn) lacks.push(ELEMENTS[i]);
+      lackMode = '최소';
+    }
+    var jaeD = EL_END_DIGITS[diag.jaeEl] || [];
+    var lackD = [];
+    lacks.forEach(function (el) {
+      EL_END_DIGITS[el].forEach(function (d) { if (lackD.indexOf(d) < 0) lackD.push(d); });
+    });
+    return { jaeEl: diag.jaeEl, jaeDigits: jaeD, lackEls: lacks, lackMode: lackMode, lackDigits: lackD, sat: sat };
+  }
+
+  function hashSeed(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function seededRandom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function buildLottoNumbers(saju, diag, sat) {
+    diag = diag || diagnosePyeonjae(saju);
+    sat = sat || lottoWeek().saturday;
+    var meta = lottoNumberSeed(saju, diag, sat);
+    var hourTxt = saju.hourKnown ? (saju.hour + ':' + saju.minute) : '?'; 
+    var seedStr = [saju.input.y, saju.input.m, saju.input.d, 'h' + hourTxt, saju.input.gender,
+      'jae' + meta.jaeEl + meta.jaeDigits.join(''),
+      'lack' + meta.lackEls.join('') + meta.lackDigits.join(''),
+      'sat' + sat.y + '-' + sat.m + '-' + sat.d].join('|');
+    var h = hashSeed(seedStr);
+    var rnd = seededRandom(h);
+    var nums = [];
+    while (nums.length < 6) {
+      var n = Math.floor(rnd() * 45) + 1;
+      if (nums.indexOf(n) < 0) nums.push(n);
+    }
+    nums.sort(function (a, b) { return a - b; });
+    return {
+      numbers: nums, seed: seedStr, hash: h,
+      jaeEl: meta.jaeEl, jaeDigits: meta.jaeDigits,
+      lackEls: meta.lackEls, lackMode: meta.lackMode, lackDigits: meta.lackDigits,
+      sat: sat
     };
   }
 
@@ -519,8 +601,9 @@
     dayGanjiIndex: dayGanjiIndex, julianDay: julianDay,
     JEOL: JEOL, compute: compute,
     branchRelation: branchRelation, diagnosePyeonjae: diagnosePyeonjae,
-    buildLottoDates: buildLottoDates, kstToday: kstToday, lottoGrade: lottoGrade,
-    LOTTO_SPAN_DAYS: LOTTO_SPAN_DAYS, LOTTO_TOP_N: LOTTO_TOP_N,
+    buildLottoDates: buildLottoDates, kstToday: kstToday, lottoGrade: lottoGrade, lottoWeek: lottoWeek,
+    buildLottoNumbers: buildLottoNumbers, lottoNumberSeed: lottoNumberSeed, EL_END_DIGITS: EL_END_DIGITS,
+    LOTTO_MAX_TOP: LOTTO_MAX_TOP,
     LOTTO_GRADES: LOTTO_GRADES, LOTTO_LUCK: LOTTO_LUCK
   };
 })(typeof window !== 'undefined' ? window : this);

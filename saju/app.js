@@ -307,6 +307,33 @@
         ? '식신·상관이 ' + pj.sikSang + '개 있어 재성을 만들 준비는 되어 있어요. 일진으로 편재가 들어오는 날이 그 결실을 보기 좋은 날이에요.'
         : '식신·상관도 원국에 드러나 있지 않아, 일진이 식상·편재를 함께 데려오는 날을 우선으로 골랐어요.';
     }
+    var pjSat = lotto.saturday;
+    var pjIntro = lotto.span === 1
+      ? '오늘(' + lotto.base.m + '월 ' + lotto.base.d + '일)이 이번 주 토요일이에요. 이번 주 남은 날이 오늘 하루뿐이라 오늘 일진으로 골랐어요.'
+      : '오늘(' + lotto.base.m + '월 ' + lotto.base.d + '일)부터 이번 주 토요일(' + pjSat.m + '월 ' + pjSat.d + '일)까지 ' + lotto.span + '일을 일진으로 훑어 편재일 ' + lotto.pyeonjaeDays + '일을 찾고, 점수 순으로 상위 ' + lotto.top.length + '곳을 골랐어요. 원국 일지와 충하는 날은 감점했어요.';
+    /* 이번 주 사주 예상 로또번호 6개 (결정적 시드: 편재 오행·부족 오행 끝수 + 생년월일·성별 + 토요일 회차 기준일) */
+    var lottoNums = SE.buildLottoNumbers(r, pj, lotto.saturday);
+    var EL_END_TXT = { 목: '3·8', 화: '2·7', 토: '5·0', 금: '4·9', 수: '1·6' };
+    var elHanjaKo = function (el) { return el + '(' + SE.ELEMENTS_H[SE.ELEMENTS.indexOf(el)] + ')'; };
+    var ballCls = function (n) { return n <= 10 ? 'n1' : n <= 20 ? 'n2' : n <= 30 ? 'n3' : n <= 40 ? 'n4' : 'n5'; };
+    var pnBalls = lottoNums.numbers.map(function (n) {
+      return '<span class="pn-ball ' + ballCls(n) + '" aria-label="번호 ' + n + '">' + n + '</span>';
+    }).join('');
+    var pnLackText = lottoNums.lackEls.map(function (el) {
+      return elHanjaKo(el) + '의 끝수 ' + EL_END_TXT[el];
+    }).join(', ');
+    var pnDesc = '편재 오행 ' + elHanjaKo(lottoNums.jaeEl) + '의 끝수 ' + EL_END_TXT[lottoNums.jaeEl] + ', ' +
+      (lottoNums.lackMode === '부족' ? '원국에 부족한 ' : '원국에서 가장 적은 ') + pnLackText + '. ' +
+      '여기에 생년월일 ' + r.solar.y + '.' + pad2(r.solar.m) + '.' + pad2(r.solar.d) + ' ' + hourText + ' · ' + genderKo + ', ' +
+      '이번 주 토요일(' + lotto.saturday.m + '월 ' + lotto.saturday.d + '일) 회차 기준일을 시드로 섞어 뽑았어요. 같은 사주·같은 회차면 언제 열어도 같은 번호예요.';
+    var pnHtml =
+      '<div class="pn-box" id="lotto-numbers">' +
+        '<div class="pj-subhead">🎱 이번 주 사주 예상 로또번호 <span>(6개)</span></div>' +
+        '<div class="pn-balls" role="group" aria-label="이번 주 사주 예상 로또번호 6개">' + pnBalls + '</div>' +
+        '<p class="pn-warn" role="note">⚠️ 이 번호와 날짜는 사주 오행·일진을 바탕으로 뽑은 재미·참고용 예상 번호일 뿐이며, 실제 당첨을 보장하지 않습니다.</p>' +
+        '<p class="pn-desc">' + pnDesc + '</p>' +
+      '</div>';
+
     var pjList = lotto.top.map(function (x, i) {
       return '<li class="pj-day' + (i === 0 ? ' is-top' : '') + '">' +
         '<div class="pj-day-top">' +
@@ -328,9 +355,10 @@
       (pjChips ? '<div class="pj-positions">' + pjChips + '</div>' : '') +
       '<p class="pj-text">' + pjDiagText + '</p>' +
       '<p class="pj-text"><b>식상생재</b> — ' + pjSaengText + '</p>' +
-      '<div class="pj-subhead">로또 구입 추천일 <span>상위 ' + lotto.top.length + '곳</span></div>' +
-      '<p class="pj-text">오늘(' + lotto.base.m + '월 ' + lotto.base.d + '일)부터 ' + lotto.span + '일을 일진으로 훑어 편재일 ' + lotto.pyeonjaeDays + '일을 찾고, 점수 순으로 골랐어요. 원국 일지와 충하는 날은 뺐습니다.</p>' +
+      '<div class="pj-subhead">이번 주 로또 구입 추천일 <span>(이번 토요일까지)</span></div>' +
+      '<p class="pj-text">' + pjIntro + '</p>' +
       '<ol class="pj-list">' + pjList + '</ol>' +
+      pnHtml +
       '<p class="pj-note">재미로 참고하는 사주 기반 추천일이며 당첨을 보장하지 않아요.</p>';
 
     /* 7) 행운 */

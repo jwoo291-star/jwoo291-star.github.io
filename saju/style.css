@@ -799,6 +799,61 @@ input[type="checkbox"] {
   word-break: keep-all;
 }
 
+/* 이번 주 사주 예상 로또번호 (6개) — 실제 로또 공 색상 */
+.pn-box {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  background: rgba(7, 11, 24, 0.45);
+}
+.pn-box .pj-subhead { margin-top: 0; }
+.pn-balls {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 12px 0 2px;
+}
+.pn-ball {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 46px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(15px, 4.6vw, 19px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.pn-ball.n1 { background: radial-gradient(circle at 35% 28%, #ffe58a, #f5bc00 72%); color: #3a2a00; }
+.pn-ball.n2 { background: radial-gradient(circle at 35% 28%, #a8e2fa, #3fa8e0 72%); color: #fff; }
+.pn-ball.n3 { background: radial-gradient(circle at 35% 28%, #ffa3a3, #e84c4c 72%); color: #fff; }
+.pn-ball.n4 { background: radial-gradient(circle at 35% 28%, #d3d3d3, #9a9a9a 72%); color: #fff; }
+.pn-ball.n5 { background: radial-gradient(circle at 35% 28%, #d6ee86, #98c22c 72%); color: #fff; }
+.pn-warn {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(230, 185, 104, 0.13);
+  color: var(--gold-pale);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.pn-desc {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
 /* 공유 버튼 */
 .share-row {
   display: grid;
