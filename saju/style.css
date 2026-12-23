@@ -854,6 +854,73 @@ input[type="checkbox"] {
   word-break: keep-all;
 }
 
+/* 이번 주 로또 당첨일(추첨일) 운세 */
+.dd-box {
+  margin-top: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  background:
+    radial-gradient(240px 110px at 100% 0%, rgba(230, 185, 104, 0.16), transparent 70%),
+    rgba(7, 11, 24, 0.55);
+}
+.dd-box .pj-subhead { margin-top: 0; }
+.dd-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.dd-iljin { display: flex; flex-direction: column; min-width: 0; }
+.dd-iljin b {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff7e6;
+  line-height: 1.2;
+}
+.dd-iljin span { margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dd-badge {
+  flex: 0 1 auto;
+  max-width: 62%;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(169, 178, 201, 0.16);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+}
+.dd-badge.dd-pyeonjae { background: rgba(230, 185, 104, 0.28); color: #ffd88a; }
+.dd-badge.dd-banpyeonjae,
+.dd-badge.dd-banpyeonjae_siksang { background: rgba(91, 139, 217, 0.26); color: #a9c6ff; }
+.dd-badge.dd-siksang { background: rgba(142, 205, 176, 0.2); color: #9fe0bf; }
+.dd-verdict { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); word-break: keep-all; }
+.dd-verdict b { color: var(--gold-pale); font-weight: 800; }
+.dd-line {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d7dcec;
+  word-break: keep-all;
+}
+.dd-chung {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(224, 128, 122, 0.4);
+  border-radius: 9px;
+  background: rgba(224, 128, 122, 0.12);
+  color: #f2b8b3;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.dd-rel { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+
 /* 공유 버튼 */
 .share-row {
   display: grid;

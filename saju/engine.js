@@ -587,6 +587,88 @@
     };
   }
 
+  /* ---------- 이번 주 로또 당첨일(추첨일) 운세 ----------
+     다가오는 토요일(오늘이 토요일이면 오늘) 일진을 일간 기준 십성으로 판정한다.
+     kind: pyeonjae(천간·지지 편재) / banpyeonjae_siksang(한쪽 편재 + 식상) /
+           banpyeonjae(한쪽 편재) / siksang(편재 없이 식상이 재를 밀어줌) /
+           pyeongil(편재·식상 없음) */
+  function classifyDrawDay(stemSipsung, branchSipsung) {
+    var sPj = stemSipsung === '편재', bPj = branchSipsung === '편재';
+    var sSs = stemSipsung === '식신' || stemSipsung === '상관';
+    var bSs = branchSipsung === '식신' || branchSipsung === '상관';
+    var ssWhere = [];
+    if (sSs) ssWhere.push('천간 ' + stemSipsung);
+    if (bSs) ssWhere.push('지지 ' + branchSipsung);
+    var kind, label, detail;
+    if (sPj && bPj) {
+      kind = 'pyeonjae'; label = '편재일'; detail = '천간·지지 편재';
+    } else if (sPj || bPj) {
+      var pjWhere = sPj ? '천간 편재' : '지지 편재';
+      if (sSs || bSs) {
+        kind = 'banpyeonjae_siksang'; label = '반편재·식상생재일'; detail = pjWhere + ' · ' + ssWhere[0];
+      } else {
+        kind = 'banpyeonjae'; label = '반편재일'; detail = pjWhere;
+      }
+    } else if (sSs || bSs) {
+      kind = 'siksang'; label = '식상생재일'; detail = ssWhere.join('·');
+    } else {
+      kind = 'pyeongil'; label = '평일'; detail = '무편재';
+    }
+    return { kind: kind, label: label, detail: detail, tag: label + ' (' + detail + ')', isPyeonjae: sPj || bPj };
+  }
+
+  function drawDayLine(cls) {
+    if (cls.kind === 'pyeonjae') {
+      return '천간과 지지에 편재가 함께 드는 날이에요. 이번 주에서 재물 기운이 가장 크게 들어오는 당첨일이니, 구입한 복권은 이날 추첨을 기다려 보세요.';
+    }
+    if (cls.kind === 'banpyeonjae_siksang') {
+      return '편재와 식상이 함께 들어와 재를 키워 주는 반편재·식상생재 날이에요. 편재일보다는 한 수 아래지만 당첨일 재 기운이 꽤 좋은 편이에요.';
+    }
+    if (cls.kind === 'banpyeonjae') {
+      return '편재가 한쪽에만 드는 반편재 날이에요. 천간·지지가 다 편재인 날보다는 약하지만 재물 기운이 들어오는 당첨일이에요.';
+    }
+    if (cls.kind === 'siksang') {
+      return '편재가 직접 들지는 않지만 ' + cls.detail + '이 재를 밀어주는 식상생재 날이에요. 편재일보다는 한 수 아래지만 구입 추천일의 재 기운을 이어받는 날이에요.';
+    }
+    return '편재·식상 기운이 들어오지 않는 평일이에요. 당첨일보다는 구입 추천일의 기운을 더 참고하세요.';
+  }
+
+  function buildDrawDay(saju, diag, base) {
+    diag = diag || diagnosePyeonjae(saju);
+    var wk = lottoWeek(base);
+    var sat = wk.saturday;
+    var idx = dayGanjiIndex(sat.y, sat.m, sat.d);
+    var stem = idx % 10, branch = idx % 12;
+    var stemSipsung = sipsin(saju.dayStem, stem);
+    var branchSipsung = sipsin(saju.dayStem, BRANCH_MAIN_STEM[branch]);
+    var cls = classifyDrawDay(stemSipsung, branchSipsung);
+    var chungDay = Math.abs(saju.dayBranch - branch) === 6;
+    var samWith = [], yukWith = [];
+    saju.pillars.forEach(function (pl) {
+      var rel = branchRelation(pl.branch, branch);
+      var name = LOTTO_JI_NAME[pl.key];
+      if (rel === 'samhap' && samWith.indexOf(name) < 0) samWith.push(name);
+      if (rel === 'yukhap' && yukWith.indexOf(name) < 0) yukWith.push(name);
+    });
+    var relations = [];
+    if (samWith.length) relations.push('원국 ' + samWith.join('·') + '와 삼합');
+    if (yukWith.length) relations.push('원국 ' + yukWith.join('·') + '와 육합');
+    var chungLine = chungDay
+      ? '⚠️ 원국 일지(' + BRANCHES[saju.dayBranch] + ')와 충(沖)하는 날이에요. 당첨일 기운이 흔들리기 쉬우니 구입 추천일 쪽을 더 참고하세요.'
+      : '';
+    return {
+      y: sat.y, m: sat.m, d: sat.d, weekday: '토',
+      idx: idx, stem: stem, branch: branch,
+      ganji: STEMS[stem] + BRANCHES[branch],
+      ganjiFull: STEMS[stem] + BRANCHES[branch] + '일',
+      stemSipsung: stemSipsung, branchSipsung: branchSipsung,
+      stemPyeonjae: stemSipsung === '편재', branchPyeonjae: branchSipsung === '편재',
+      isPyeonjae: cls.isPyeonjae, kind: cls.kind, label: cls.label, detail: cls.detail, tag: cls.tag,
+      line: drawDayLine(cls),
+      chungDay: chungDay, chungLine: chungLine, relations: relations
+    };
+  }
+
   global.SajuEngine = {
     STEMS: STEMS, STEMS_H: STEMS_H, BRANCHES: BRANCHES, BRANCHES_H: BRANCHES_H,
     ELEMENTS: ELEMENTS, ELEMENTS_H: ELEMENTS_H,
@@ -603,6 +685,7 @@
     branchRelation: branchRelation, diagnosePyeonjae: diagnosePyeonjae,
     buildLottoDates: buildLottoDates, kstToday: kstToday, lottoGrade: lottoGrade, lottoWeek: lottoWeek,
     buildLottoNumbers: buildLottoNumbers, lottoNumberSeed: lottoNumberSeed, EL_END_DIGITS: EL_END_DIGITS,
+    buildDrawDay: buildDrawDay, classifyDrawDay: classifyDrawDay,
     LOTTO_MAX_TOP: LOTTO_MAX_TOP,
     LOTTO_GRADES: LOTTO_GRADES, LOTTO_LUCK: LOTTO_LUCK
   };

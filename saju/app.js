@@ -334,6 +334,21 @@
         '<p class="pn-desc">' + pnDesc + '</p>' +
       '</div>';
 
+    /* 이번 주 로또 당첨일(추첨일) 운세 — 추첨일(토) 일진·십성·편재일 판정 */
+    var dd = SE.buildDrawDay(r, pj, lotto.base);
+    var ddHtml =
+      '<div class="dd-box" id="lotto-drawday" data-kind="' + dd.kind + '" data-pyeonjae="' + (dd.isPyeonjae ? '1' : '0') + '" data-chung="' + (dd.chungDay ? '1' : '0') + '">' +
+        '<div class="pj-subhead">🎱 이번 주 당첨일(추첨일) 운세 <span>' + dd.m + '/' + dd.d + ' (' + dd.weekday + ') 추첨</span></div>' +
+        '<div class="dd-main">' +
+          '<div class="dd-iljin"><b>' + dd.ganjiFull + '</b><span>천간 ' + dd.stemSipsung + ' / 지지 ' + dd.branchSipsung + '</span></div>' +
+          '<span class="dd-badge dd-' + dd.kind + '">' + dd.label + '</span>' +
+        '</div>' +
+        '<p class="dd-verdict">편재일 판정: <b>' + dd.tag + '</b></p>' +
+        '<p class="dd-line">' + dd.line + '</p>' +
+        (dd.chungLine ? '<p class="dd-chung" role="note">' + dd.chungLine + '</p>' : '') +
+        (dd.relations.length ? '<p class="dd-rel">' + dd.relations.join(' · ') + '</p>' : '') +
+      '</div>';
+
     var pjList = lotto.top.map(function (x, i) {
       return '<li class="pj-day' + (i === 0 ? ' is-top' : '') + '">' +
         '<div class="pj-day-top">' +
@@ -359,6 +374,7 @@
       '<p class="pj-text">' + pjIntro + '</p>' +
       '<ol class="pj-list">' + pjList + '</ol>' +
       pnHtml +
+      ddHtml +
       '<p class="pj-note">재미로 참고하는 사주 기반 추천일이며 당첨을 보장하지 않아요.</p>';
 
     /* 7) 행운 */
